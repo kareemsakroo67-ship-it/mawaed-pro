@@ -20,7 +20,7 @@ export default function Reports({ revenue14, revenue14_total, by_service, staff 
                             {revenue14.map((d) => (
                                 <div key={d.day} className="group flex flex-1 flex-col items-center justify-end" title={`${d.day}: ${d.total} EGP`}>
                                     <div className="w-full rounded-t bg-indigo-500/80 group-hover:bg-indigo-600"
-                                         style={{ height: `${Math.max((d.total / max) * 100, d.total > 0 ? 4 : 1)}%` }} />
+                                         style={{ height: `${Math.max((d.total / max) * 150, d.total > 0 ? 6 : 2)}px` }} />
                                 </div>
                             ))}
                         </div>
