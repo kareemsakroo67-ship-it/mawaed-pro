@@ -27,9 +27,11 @@ class BusinessSettingController extends Controller
             'whatsapp' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:200'],
             'city' => ['nullable', 'string', 'max:100'],
+            'queue_enabled' => ['nullable', 'boolean'],
         ]);
 
         $settings = BusinessSetting::current();
+        $data['queue_enabled'] = $request->boolean('queue_enabled');
         $settings->update($data);
         BusinessSetting::flushCache();
 

@@ -3,12 +3,14 @@
 use App\Http\Controllers\Admin\AppointmentManagementController;
 use App\Http\Controllers\Admin\BusinessSettingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\QueueController as AdminQueueController;
 use App\Http\Controllers\Admin\ServiceManagementController;
 use App\Http\Controllers\Admin\StaffManagementController;
 use App\Http\Controllers\Booking\AppointmentController;
 use App\Http\Controllers\Booking\BookingController;
 use App\Http\Controllers\Booking\ManageBookingController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Queue\QueueController;
 use App\Http\Controllers\ServiceCatalogController;
 use App\Http\Controllers\Staff\ScheduleController;
 use App\Models\Service;
@@ -31,6 +33,11 @@ Route::post('/appointments', [BookingController::class, 'store'])->name('appoint
 Route::get('/manage-booking', [ManageBookingController::class, 'create'])->name('booking.manage');
 Route::post('/manage-booking', [ManageBookingController::class, 'find'])->name('booking.manage.find');
 Route::post('/manage-booking/cancel', [ManageBookingController::class, 'cancel'])->name('booking.manage.cancel');
+
+Route::get('/queue', [QueueController::class, 'index'])->name('queue.index');
+Route::post('/queue', [QueueController::class, 'store'])->name('queue.store');
+Route::get('/queue/{reference}', [QueueController::class, 'show'])->name('queue.ticket');
+Route::post('/queue/{reference}/cancel', [QueueController::class, 'cancel'])->name('queue.cancel');
 
 Route::middleware('auth')->group(function () {
     Route::get('/my-appointments', [AppointmentController::class, 'index'])->name('appointments.index');
@@ -58,6 +65,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/blocks', [AppointmentManagementController::class, 'blocks'])->name('blocks');
         Route::post('/slots/block', [AppointmentManagementController::class, 'block'])->name('slots.block');
         Route::post('/slots/unblock', [AppointmentManagementController::class, 'unblock'])->name('slots.unblock');
+        Route::get('/queue', [AdminQueueController::class, 'index'])->name('queue.index');
+        Route::post('/queue/call-next', [AdminQueueController::class, 'callNext'])->name('queue.call-next');
+        Route::post('/queue/{ticket}/done', [AdminQueueController::class, 'done'])->name('queue.done');
+        Route::post('/queue/{ticket}/no-show', [AdminQueueController::class, 'noShow'])->name('queue.no-show');
+        Route::post('/queue/{ticket}/remove', [AdminQueueController::class, 'remove'])->name('queue.remove');
         Route::get('/settings', [BusinessSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [BusinessSettingController::class, 'update'])->name('settings.update');
     });

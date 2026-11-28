@@ -11,6 +11,7 @@ export default function Welcome({ auth, services }) {
                 <div className="flex gap-4 text-sm">
                     <Link href={route('services.index')} className="text-gray-600 hover:text-indigo-700">الخدمات</Link>
                     <Link href={route('booking.manage')} className="text-gray-600 hover:text-indigo-700">إدارة حجزي</Link>
+                    {business.queue_enabled && <Link href={route('queue.index')} className="text-gray-600 hover:text-indigo-700">الدور</Link>}
                     {auth.user ? (
                         <Link href={route('dashboard')} className="font-semibold text-indigo-700">لوحة التحكم</Link>
                     ) : (
@@ -29,12 +30,22 @@ export default function Welcome({ auth, services }) {
                 <p className="mt-4 max-w-xl text-lg text-gray-600">
                     اختار الخدمة، اختار المعاد، وأكّد. مكانك محجوز لحظة التأكيد، من غير حساب ومن غير مكالمات.
                 </p>
-                <Link
-                    href={route('services.index')}
-                    className="mt-8 inline-block rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700"
-                >
-                    شوف الخدمات واحجز
-                </Link>
+                <div className="mt-8 flex gap-3">
+                    <Link
+                        href={route('services.index')}
+                        className="inline-block rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700"
+                    >
+                        شوف الخدمات واحجز
+                    </Link>
+                    {business.queue_enabled && (
+                        <Link
+                            href={route('queue.index')}
+                            className="inline-block rounded-lg border border-indigo-600 px-6 py-3 font-semibold text-indigo-700 hover:bg-indigo-50"
+                        >
+                            خد رقمك في الدور
+                        </Link>
+                    )}
+                </div>
             </header>
 
             <section className="mx-auto max-w-5xl px-6 pb-20">

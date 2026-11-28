@@ -9,6 +9,7 @@ export default function Settings({ settings, flash }) {
         whatsapp: settings.whatsapp || '',
         address: settings.address || '',
         city: settings.city || '',
+        queue_enabled: !!settings.queue_enabled,
     });
 
     const field = (key, label, dir) => (
@@ -44,6 +45,10 @@ export default function Settings({ settings, flash }) {
                     {field('whatsapp', 'WhatsApp number', 'ltr')}
                     {field('address', 'Address')}
                     {field('city', 'City')}
+                    <label className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3">
+                        <input type="checkbox" checked={data.queue_enabled} onChange={(e) => setData('queue_enabled', e.target.checked)} className="rounded border-gray-300" />
+                        <span className="text-sm font-medium text-gray-700">شغّل الدور الذكي (walk-in queue) — clients can take a number at /queue</span>
+                    </label>
                     <button disabled={processing} className="w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
                         Save
                     </button>
