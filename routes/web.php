@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\AppointmentManagementController;
+use App\Http\Controllers\Admin\BusinessSettingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ServiceManagementController;
 use App\Http\Controllers\Admin\StaffManagementController;
 use App\Http\Controllers\Booking\AppointmentController;
 use App\Http\Controllers\Booking\BookingController;
+use App\Http\Controllers\Booking\ManageBookingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceCatalogController;
 use App\Http\Controllers\Staff\ScheduleController;
@@ -22,11 +24,15 @@ Route::get('/', function () {
 Route::get('/services', [ServiceCatalogController::class, 'index'])->name('services.index');
 Route::get('/services/{service:slug}', [ServiceCatalogController::class, 'show'])->name('services.show');
 
+// Public booking (guest booking by name + phone, no account needed)
+Route::get('/book/{service:slug}', [BookingController::class, 'create'])->name('booking.create');
+Route::get('/book/{service:slug}/availability', [BookingController::class, 'availability'])->name('booking.availability');
+Route::post('/appointments', [BookingController::class, 'store'])->name('appointments.store');
+Route::get('/manage-booking', [ManageBookingController::class, 'create'])->name('booking.manage');
+Route::post('/manage-booking', [ManageBookingController::class, 'find'])->name('booking.manage.find');
+Route::post('/manage-booking/cancel', [ManageBookingController::class, 'cancel'])->name('booking.manage.cancel');
+
 Route::middleware('auth')->group(function () {
-    // Client booking
-    Route::get('/book/{service:slug}', [BookingController::class, 'create'])->name('booking.create');
-    Route::get('/book/{service:slug}/availability', [BookingController::class, 'availability'])->name('booking.availability');
-    Route::post('/appointments', [BookingController::class, 'store'])->name('appointments.store');
     Route::get('/my-appointments', [AppointmentController::class, 'index'])->name('appointments.index');
     Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
     Route::post('/appointments/{appointment}/review', [AppointmentController::class, 'review'])->name('appointments.review');
@@ -45,6 +51,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/staff', [StaffManagementController::class, 'index'])->name('staff.index');
         Route::put('/staff/{staff}/hours', [StaffManagementController::class, 'updateHours'])->name('staff.hours');
         Route::get('/appointments', [AppointmentManagementController::class, 'index'])->name('appointments.index');
+        Route::get('/appointments/create', [AppointmentManagementController::class, 'create'])->name('appointments.create');
+        Route::post('/appointments', [AppointmentManagementController::class, 'store'])->name('appointments.store');
+        Route::post('/appointments/{appointment}/reschedule', [AppointmentManagementController::class, 'reschedule'])->name('appointments.reschedule');
+        Route::post('/appointments/{appointment}/cancel', [AppointmentManagementController::class, 'cancel'])->name('appointments.cancel');
+        Route::post('/slots/block', [AppointmentManagementController::class, 'block'])->name('slots.block');
+        Route::post('/slots/unblock', [AppointmentManagementController::class, 'unblock'])->name('slots.unblock');
+        Route::get('/settings', [BusinessSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [BusinessSettingController::class, 'update'])->name('settings.update');
     });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

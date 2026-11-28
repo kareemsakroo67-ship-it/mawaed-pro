@@ -52,14 +52,24 @@ class BookingController extends Controller
         $staff = User::staff()->findOrFail($data['staff_id']);
         $startsAt = Carbon::parse($data['date'].' '.$data['time']);
 
+        $guest = $request->user() ? [] : [
+            'guest_name' => $data['guest_name'] ?? null,
+            'guest_phone' => $data['guest_phone'] ?? null,
+        ];
+
         try {
-            $appointment = $this->booking->book($request->user(), $staff, $service, $startsAt);
+            $appointment = $this->booking->book($request->user(), $staff, $service, $startsAt, $guest);
         } catch (SlotUnavailableException) {
             return back()->withErrors(['time' => 'This time was just taken. Please pick another.']);
         }
 
         if (! empty($data['notes'])) {
             $appointment->update(['notes' => $data['notes']]);
+        }
+
+        if (! $request->user()) {
+            return redirect()->route('booking.manage')
+                ->with('success', 'Booked. Your reference is '.$appointment->reference.' - keep it with your phone number to manage the booking.');
         }
 
         return redirect()->route('appointments.index')

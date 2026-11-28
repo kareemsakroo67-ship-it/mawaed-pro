@@ -16,6 +16,7 @@ export default function AuthenticatedLayout({ header, children }) {
                   { route: 'admin.services.index', label: 'Services' },
                   { route: 'admin.staff.index', label: 'Staff' },
                   { route: 'admin.appointments.index', label: 'Appointments' },
+                  { route: 'admin.settings.edit', label: 'Settings' },
               ]
             : []),
         ...(user.role === 'staff'
@@ -40,7 +41,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                     <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
                                 </Link>
                             </div>
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                            <div className="hidden space-x-8 space-x-reverse sm:-my-px sm:ms-10 sm:flex">
                                 {links.map((l) => (
                                     <NavLink key={l.route} href={route(l.route)} active={route().current(l.route)}>
                                         {l.label}

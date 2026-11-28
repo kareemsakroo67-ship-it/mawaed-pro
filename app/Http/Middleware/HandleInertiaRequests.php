@@ -34,6 +34,10 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'business' => \App\Models\BusinessSetting::current(),
+            'flash' => [
+                'success' => $request->session()->get('success'),
+            ],
         ];
     }
 }

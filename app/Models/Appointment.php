@@ -15,7 +15,9 @@ class Appointment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'reference', 'client_id', 'staff_id', 'service_id',
+        'reference', 'client_id',
+        'guest_name',
+        'guest_phone', 'staff_id', 'service_id',
         'starts_at', 'ends_at', 'status', 'cancelled_at', 'cancel_reason', 'notes',
     ];
 
@@ -59,6 +61,17 @@ class Appointment extends Model
     public function review(): HasOne
     {
         return $this->hasOne(Review::class);
+    }
+
+    /** Name to show for this booking: account user or walk-in guest. */
+    public function clientName(): string
+    {
+        return $this->client?->name ?? $this->guest_name ?? 'Guest';
+    }
+
+    public function clientPhone(): ?string
+    {
+        return $this->client?->phone ?? $this->guest_phone;
     }
 
     public function isCancellable(): bool

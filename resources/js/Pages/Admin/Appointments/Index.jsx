@@ -1,5 +1,6 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useState } from 'react';
 
 const badge = {
     confirmed: 'bg-green-100 text-green-800',
@@ -8,18 +9,40 @@ const badge = {
     no_show: 'bg-gray-200 text-gray-700',
 };
 
+function RescheduleForm({ appointment, onDone }) {
+    const { data, setData, post, processing, errors } = useForm({ date: '', time: '' });
+    return (
+        <form
+            onSubmit={(e) => { e.preventDefault(); post(route('admin.appointments.reschedule', appointment.id), { onSuccess: onDone }); }}
+            className="mt-2 flex flex-wrap items-center gap-2"
+        >
+            <input type="date" value={data.date} onChange={(e) => setData('date', e.target.value)} className="rounded-lg border-gray-300 text-xs" required />
+            <input type="time" value={data.time} onChange={(e) => setData('time', e.target.value)} className="rounded-lg border-gray-300 text-xs" required />
+            <button disabled={processing} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white">Move</button>
+            {errors.time && <span className="text-xs text-red-600">{errors.time}</span>}
+        </form>
+    );
+}
+
 export default function Index({ appointments, filters }) {
     const apply = (patch) => router.get(route('admin.appointments.index'), { ...filters, ...patch }, { preserveState: true });
+    const [moving, setMoving] = useState(null);
+
+    const cancel = (a) => {
+        if (confirm(`Cancel ${a.reference}? The time becomes bookable again.`)) {
+            router.post(route('admin.appointments.cancel', a.id));
+        }
+    };
 
     return (
         <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Appointments</h2>}>
             <Head title="Appointments" />
             <div className="mx-auto max-w-6xl px-4 py-8">
-                <div className="mb-4 flex flex-wrap gap-3">
+                <div className="mb-4 flex flex-wrap items-center gap-3">
                     <input
                         defaultValue={filters.q || ''}
                         onKeyDown={(e) => e.key === 'Enter' && apply({ q: e.target.value })}
-                        placeholder="Search reference or client"
+                        placeholder="Search reference, client or phone"
                         className="rounded-lg border-gray-300 text-sm"
                     />
                     <input type="date" value={filters.date || ''} onChange={(e) => apply({ date: e.target.value || null })} className="rounded-lg border-gray-300 text-sm" />
@@ -27,6 +50,12 @@ export default function Index({ appointments, filters }) {
                         <option value="">All statuses</option>
                         {['confirmed', 'cancelled', 'completed', 'no_show'].map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
                     </select>
+                    <Link
+                        href={route('admin.appointments.create')}
+                        className="ms-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                    >
+                        + Add booking
+                    </Link>
                 </div>
                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
                     <table className="w-full text-sm">
@@ -34,18 +63,33 @@ export default function Index({ appointments, filters }) {
                             <tr>
                                 <th className="px-4 py-3">Ref</th><th className="px-4 py-3">When</th><th className="px-4 py-3">Client</th>
                                 <th className="px-4 py-3">Doctor</th><th className="px-4 py-3">Service</th><th className="px-4 py-3">Status</th>
+                                <th className="px-4 py-3">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {appointments.data.map((a) => (
-                                <tr key={a.id} className="border-t border-gray-100">
+                                <tr key={a.id} className="border-t border-gray-100 align-top">
                                     <td className="px-4 py-3 font-mono text-xs">{a.reference}</td>
-                                    <td className="px-4 py-3">{a.starts_at.slice(0, 16).replace('T', ' ')}</td>
-                                    <td className="px-4 py-3">{a.client.name}</td>
+                                    <td className="px-4 py-3" dir="ltr">{a.starts_at.slice(0, 16).replace('T', ' ')}</td>
+                                    <td className="px-4 py-3">
+                                        {a.client ? a.client.name : a.guest_name}
+                                        <div className="text-xs text-gray-400" dir="ltr">{a.client ? a.client.phone : a.guest_phone}</div>
+                                    </td>
                                     <td className="px-4 py-3">{a.staff.name}</td>
                                     <td className="px-4 py-3">{a.service.name}</td>
                                     <td className="px-4 py-3">
                                         <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge[a.status]}`}>{a.status.replace('_', ' ')}</span>
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        {a.status === 'confirmed' && (
+                                            <div className="flex flex-col gap-1">
+                                                <button onClick={() => setMoving(moving === a.id ? null : a.id)} className="text-left text-xs font-medium text-indigo-600 hover:underline">
+                                                    {moving === a.id ? 'Close' : 'Reschedule'}
+                                                </button>
+                                                <button onClick={() => cancel(a)} className="text-left text-xs font-medium text-red-600 hover:underline">Cancel</button>
+                                                {moving === a.id && <RescheduleForm appointment={a} onDone={() => setMoving(null)} />}
+                                            </div>
+                                        )}
                                     </td>
                                 </tr>
                             ))}

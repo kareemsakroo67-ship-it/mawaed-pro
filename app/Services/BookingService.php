@@ -26,7 +26,11 @@ class BookingService
 {
     public const CANCEL_NOTICE_MINUTES = 60;
 
-    public function book(User $client, User $staff, Service $service, CarbonInterface $startsAt): Appointment
+    /**
+     * @param  array{guest_name?: string, guest_phone?: string}  $guest
+     *        Walk-in/phone booking details when there is no client account.
+     */
+    public function book(?User $client, User $staff, Service $service, CarbonInterface $startsAt, array $guest = []): Appointment
     {
         if (! $service->active) {
             throw ValidationException::withMessages(['service' => 'This service is not available.']);
@@ -42,7 +46,7 @@ class BookingService
 
         $needed = $service->slotsNeeded();
 
-        return DB::transaction(function () use ($client, $staff, $service, $startsAt, $needed) {
+        return DB::transaction(function () use ($client, $staff, $service, $startsAt, $needed, $guest) {
             $slotStarts = collect(range(0, $needed - 1))
                 ->map(fn ($i) => $startsAt->copy()->addMinutes($i * Service::SLOT_MINUTES)->toDateTimeString());
 
@@ -57,7 +61,9 @@ class BookingService
             }
 
             $appointment = Appointment::create([
-                'client_id' => $client->id,
+                'client_id' => $client?->id,
+                'guest_name' => $client ? null : ($guest['guest_name'] ?? null),
+                'guest_phone' => $client ? null : ($guest['guest_phone'] ?? null),
                 'staff_id' => $staff->id,
                 'service_id' => $service->id,
                 'starts_at' => $startsAt,
@@ -82,9 +88,9 @@ class BookingService
         });
     }
 
-    public function cancel(Appointment $appointment, ?string $reason = null): Appointment
+    public function cancel(Appointment $appointment, ?string $reason = null, bool $force = false): Appointment
     {
-        abort_unless($appointment->isCancellable(), 422, 'This appointment can no longer be cancelled (less than 60 minutes before it starts).');
+        abort_unless($force || $appointment->isCancellable(), 422, 'This appointment can no longer be cancelled (less than 60 minutes before it starts).');
 
         DB::transaction(function () use ($appointment, $reason) {
             $appointment->update([
@@ -115,6 +121,69 @@ class BookingService
         $appointment->update(['status' => AppointmentStatus::NoShow]);
 
         return $appointment;
+    }
+
+    /** Move a booking to a new start time: free its slots, claim the new ones atomically. */
+    public function reschedule(Appointment $appointment, CarbonInterface $newStart): Appointment
+    {
+        if ($newStart->isPast()) {
+            throw ValidationException::withMessages(['starts_at' => 'You cannot book a time in the past.']);
+        }
+
+        $service = $appointment->service;
+        $staff = $appointment->staff;
+        $needed = $service->slotsNeeded();
+
+        return DB::transaction(function () use ($appointment, $service, $staff, $newStart, $needed) {
+            $slotStarts = collect(range(0, $needed - 1))
+                ->map(fn ($i) => $newStart->copy()->addMinutes($i * Service::SLOT_MINUTES)->toDateTimeString());
+
+            $slots = Slot::where('staff_id', $staff->id)
+                ->whereIn('starts_at', $slotStarts)
+                ->lockForUpdate()
+                ->get();
+
+            if ($slots->count() < $needed || $slots->contains(fn ($slot) => $slot->status !== 'open')) {
+                throw new SlotUnavailableException;
+            }
+
+            // Free the old slots, then claim the new ones.
+            $appointment->slots()->update(['status' => 'open', 'appointment_id' => null]);
+
+            $appointment->update([
+                'starts_at' => $newStart,
+                'ends_at' => $newStart->copy()->addMinutes($service->duration_minutes),
+            ]);
+
+            $claimed = Slot::whereIn('id', $slots->pluck('id'))
+                ->where('status', 'open')
+                ->update(['status' => 'booked', 'appointment_id' => $appointment->id, 'updated_at' => now()]);
+
+            if ($claimed < $needed) {
+                throw new SlotUnavailableException;
+            }
+
+            return $appointment->refresh();
+        });
+    }
+
+    /** Admin blocks a range of open slots for a staff member (lunch, errand, holiday). */
+    public function blockSlots(User $staff, CarbonInterface $from, CarbonInterface $to): int
+    {
+        return Slot::where('staff_id', $staff->id)
+            ->where('status', 'open')
+            ->where('starts_at', '>=', $from->toDateTimeString())
+            ->where('starts_at', '<', $to->toDateTimeString())
+            ->update(['status' => 'blocked', 'updated_at' => now()]);
+    }
+
+    public function unblockSlots(User $staff, CarbonInterface $from, CarbonInterface $to): int
+    {
+        return Slot::where('staff_id', $staff->id)
+            ->where('status', 'blocked')
+            ->where('starts_at', '>=', $from->toDateTimeString())
+            ->where('starts_at', '<', $to->toDateTimeString())
+            ->update(['status' => 'open', 'updated_at' => now()]);
     }
 
     /** Open slots for a staff member on a date, grouped for the booking UI. */

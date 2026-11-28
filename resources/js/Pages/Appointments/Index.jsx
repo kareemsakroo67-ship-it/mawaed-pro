@@ -16,33 +16,33 @@ function ReviewForm({ appointment }) {
             className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3"
         >
             <select value={data.rating} onChange={(e) => setData('rating', e.target.value)} className="rounded-lg border-gray-300 text-sm">
-                {[5, 4, 3, 2, 1].map((r) => <option key={r} value={r}>{r} stars</option>)}
+                {[5, 4, 3, 2, 1].map((r) => <option key={r} value={r}>{r} نجوم</option>)}
             </select>
             <input
                 value={data.comment}
                 onChange={(e) => setData('comment', e.target.value)}
-                placeholder="How was it? (optional)"
+                placeholder="إيه رأيك؟ (اختياري)"
                 className="flex-1 rounded-lg border-gray-300 text-sm"
             />
-            <button disabled={processing} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white">Send</button>
+            <button disabled={processing} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white">إرسال</button>
         </form>
     );
 }
 
 export default function Index({ auth, appointments }) {
     const cancel = (a) => {
-        if (confirm('Cancel this appointment?')) {
+        if (confirm('إلغاء الميعاد ده؟')) {
             router.post(route('appointments.cancel', a.id));
         }
     };
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">My appointments</h2>}>
-            <Head title="My appointments" />
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">مواعيدي</h2>}>
+            <Head title="مواعيدي" />
             <div className="mx-auto max-w-4xl px-4 py-8">
                 {appointments.data.length === 0 && (
                     <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-500">
-                        No appointments yet. <Link href={route('services.index')} className="text-indigo-600 underline">Book one</Link>.
+                        لسه مفيش مواعيد. <Link href={route('services.index')} className="text-indigo-600 underline">احجز معاد</Link>.
                     </div>
                 )}
                 <div className="space-y-4">
@@ -56,14 +56,14 @@ export default function Index({ auth, appointments }) {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badge[a.status]}`}>{a.status.replace('_', ' ')}</span>
+                                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badge[a.status]}`}>{({confirmed:'مؤكد',cancelled:'ملغي',completed:'تمت الزيارة',no_show:'لم يحضر'})[a.status]}</span>
                                     {a.status === 'confirmed' && new Date(a.starts_at) - new Date() > 60 * 60 * 1000 && (
-                                        <button onClick={() => cancel(a)} className="text-sm font-medium text-red-600 hover:underline">Cancel</button>
+                                        <button onClick={() => cancel(a)} className="text-sm font-medium text-red-600 hover:underline">إلغاء</button>
                                     )}
                                 </div>
                             </div>
                             {a.review && (
-                                <p className="mt-2 text-sm text-amber-600">Your review: {'★'.repeat(a.review.rating)} {a.review.comment}</p>
+                                <p className="mt-2 text-sm text-amber-600">تقييمك: {'★'.repeat(a.review.rating)} {a.review.comment}</p>
                             )}
                             {a.status === 'completed' && !a.review && <ReviewForm appointment={a} />}
                         </div>

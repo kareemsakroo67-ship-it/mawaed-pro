@@ -8,6 +8,8 @@ export default function Create({ auth, service, staff }) {
         date: '',
         time: '',
         notes: '',
+        guest_name: '',
+        guest_phone: '',
     });
     const [times, setTimes] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -35,22 +37,49 @@ export default function Create({ auth, service, staff }) {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <Head title={`Book ${service.name}`} />
+            <Head title={`حجز: ${service.name}`} />
             <div className="mx-auto max-w-xl px-6 py-10">
-                <Link href={route('services.show', service.slug)} className="text-sm text-indigo-600">&larr; {service.name}</Link>
-                <h1 className="mt-2 text-2xl font-bold text-gray-900">Book: {service.name}</h1>
-                <p className="mt-1 text-sm text-gray-500">{service.duration_minutes} min &middot; {service.price_egp} EGP</p>
+                <Link href={route('services.show', service.slug)} className="text-sm text-indigo-600">→ {service.name}</Link>
+                <h1 className="mt-2 text-2xl font-bold text-gray-900">حجز: {service.name}</h1>
+                <p className="mt-1 text-sm text-gray-500">{service.duration_minutes} دقيقة &middot; {service.price_egp} جنيه</p>
 
                 <form onSubmit={submit} className="mt-6 space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                    {!auth.user && (
+                        <>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700">الاسم</label>
+                                <input
+                                    value={data.guest_name}
+                                    onChange={(e) => setData('guest_name', e.target.value)}
+                                    className="mt-1 w-full rounded-lg border-gray-300"
+                                    required
+                                />
+                                {errors.guest_name && <p className="mt-1 text-sm text-red-600">{errors.guest_name}</p>}
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700">رقم الموبايل</label>
+                                <input
+                                    dir="ltr"
+                                    value={data.guest_phone}
+                                    onChange={(e) => setData('guest_phone', e.target.value)}
+                                    className="mt-1 w-full rounded-lg border-gray-300"
+                                    placeholder="01xxxxxxxxx"
+                                    required
+                                />
+                                {errors.guest_phone && <p className="mt-1 text-sm text-red-600">{errors.guest_phone}</p>}
+                            </div>
+                        </>
+                    )}
+
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Doctor</label>
+                        <label className="block text-sm font-medium text-gray-700">مقدم الخدمة</label>
                         <select
                             value={data.staff_id}
                             onChange={(e) => { setData('staff_id', e.target.value); setData('time', ''); }}
                             className="mt-1 w-full rounded-lg border-gray-300"
                             required
                         >
-                            <option value="">Choose a doctor</option>
+                            <option value="">اختار</option>
                             {staff.map((d) => (
                                 <option key={d.id} value={d.id}>{d.name}</option>
                             ))}
@@ -59,7 +88,7 @@ export default function Create({ auth, service, staff }) {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Date</label>
+                        <label className="block text-sm font-medium text-gray-700">اليوم</label>
                         <input
                             type="date"
                             min={today}
@@ -72,12 +101,12 @@ export default function Create({ auth, service, staff }) {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Time</label>
-                        {loading && <p className="mt-2 text-sm text-gray-500">Loading open times...</p>}
+                        <label className="block text-sm font-medium text-gray-700">الساعة</label>
+                        {loading && <p className="mt-2 text-sm text-gray-500">بنجيب المواعيد الفاضية...</p>}
                         {!loading && data.staff_id && data.date && times.length === 0 && (
-                            <p className="mt-2 text-sm text-gray-500">No open times on this day.</p>
+                            <p className="mt-2 text-sm text-gray-500">مفيش مواعيد فاضية في اليوم ده.</p>
                         )}
-                        <div className="mt-2 grid grid-cols-4 gap-2">
+                        <div className="mt-2 grid grid-cols-4 gap-2" dir="ltr">
                             {times.map((t) => {
                                 const hhmm = t.slice(11, 16);
                                 return (
@@ -96,7 +125,7 @@ export default function Create({ auth, service, staff }) {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Notes (optional)</label>
+                        <label className="block text-sm font-medium text-gray-700">ملاحظات (اختياري)</label>
                         <textarea
                             value={data.notes}
                             onChange={(e) => setData('notes', e.target.value)}
@@ -109,8 +138,13 @@ export default function Create({ auth, service, staff }) {
                         disabled={processing || !data.time}
                         className="w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
                     >
-                        Confirm booking
+                        تأكيد الحجز
                     </button>
+                    {!auth.user && (
+                        <p className="text-center text-xs text-gray-500">
+                            هيوصلك كود الحجز، تحتفظ بيه مع رقمك عشان تقدر تعدل أو تلغي من صفحة "إدارة الحجز".
+                        </p>
+                    )}
                 </form>
             </div>
         </div>
