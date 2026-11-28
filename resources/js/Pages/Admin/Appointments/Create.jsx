@@ -1,8 +1,10 @@
 import { Head, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { useEffect, useState } from 'react';
+import { useLang } from '@/admin-i18n';
 
 export default function Create({ services, staff }) {
+    const { t } = useLang();
     const { data, setData, post, processing, errors } = useForm({
         service_id: '',
         staff_id: '',
@@ -36,7 +38,7 @@ export default function Create({ services, staff }) {
     };
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Add a booking</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.add-booking')}</h2>}>
             <Head title="Add booking" />
             <div className="mx-auto max-w-xl px-4 py-8">
                 <p className="text-sm text-gray-500">For phone and walk-in clients. Enter their name and number; no account needed.</p>

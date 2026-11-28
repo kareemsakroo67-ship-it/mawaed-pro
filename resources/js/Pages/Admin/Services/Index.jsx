@@ -1,9 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLang } from '@/admin-i18n';
 
 export default function Index({ services }) {
+    const { t } = useLang();
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Services</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.services')}</h2>}>
             <Head title="Services" />
             <div className="mx-auto max-w-5xl px-4 py-8">
                 <div className="mb-4 flex justify-end">

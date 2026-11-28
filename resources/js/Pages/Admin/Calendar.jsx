@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Link } from '@inertiajs/react';
+import { useLang } from '@/admin-i18n';
 
 const chip = {
     confirmed: 'bg-indigo-100 text-indigo-800',
@@ -8,8 +9,9 @@ const chip = {
 };
 
 export default function Calendar({ week_start, days, prev_week, next_week }) {
+    const { t } = useLang();
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Calendar — الأسبوع</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.calendar')}</h2>}>
             <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                 <div className="mb-4 flex items-center justify-between">
                     <Link href={route('admin.calendar.index', { week: prev_week })}

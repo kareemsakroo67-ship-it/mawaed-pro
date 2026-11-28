@@ -1,7 +1,9 @@
 import { Head, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLang } from '@/admin-i18n';
 
 export default function Settings({ settings, flash }) {
+    const { t } = useLang();
     const { data, setData, put, processing, errors } = useForm({
         name: settings.name || '',
         tagline: settings.tagline || '',
@@ -26,7 +28,7 @@ export default function Settings({ settings, flash }) {
     );
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Business settings</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.settings')}</h2>}>
             <Head title="Business settings" />
             <div className="mx-auto max-w-xl px-4 py-8">
                 <p className="text-sm text-gray-500">

@@ -1,7 +1,9 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { router, useForm } from '@inertiajs/react';
+import { useLang } from '@/admin-i18n';
 
 export default function Coupons({ coupons }) {
+    const { t } = useLang();
     const { data, setData, post, processing, errors, reset } = useForm({ code: '', percent: 10, max_uses: '' });
 
     const submit = (e) => {
@@ -10,7 +12,7 @@ export default function Coupons({ coupons }) {
     };
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Coupons — كوبونات الخصم</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.coupons')}</h2>}>
             <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
                 <form onSubmit={submit} className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow-sm">
                     <div>

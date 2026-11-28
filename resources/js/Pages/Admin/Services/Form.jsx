@@ -1,7 +1,9 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLang } from '@/admin-i18n';
 
 export default function Form({ service, staff, assigned }) {
+    const { t } = useLang();
     const { data, setData, post, put, processing, errors } = useForm({
         name: service?.name || '',
         slug: service?.slug || '',
@@ -22,8 +24,8 @@ export default function Form({ service, staff, assigned }) {
     };
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{service ? 'Edit service' : 'New service'}</h2>}>
-            <Head title={service ? 'Edit service' : 'New service'} />
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{service ? t('page.edit-service') : t('page.new-service')}</h2>}>
+            <Head title={service ? t('page.edit-service') : t('page.new-service')} />
             <div className="mx-auto max-w-2xl px-4 py-8">
                 <form onSubmit={submit} className="space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
                     <div>

@@ -1,14 +1,16 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { router } from '@inertiajs/react';
+import { useLang } from '@/admin-i18n';
 
 export default function Reports({ revenue14, revenue14_total, by_service, staff }) {
+    const { t } = useLang();
     const max = Math.max(...revenue14.map((d) => d.total), 1);
     const savePercent = (id, value) => {
         router.post(route('admin.reports.commission', id), { commission_percent: value }, { preserveScroll: true });
     };
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Reports — التقارير</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.reports')}</h2>}>
             <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                 <div className="grid gap-6 lg:grid-cols-3">
                     <div className="rounded-xl bg-white p-6 shadow-sm lg:col-span-2">

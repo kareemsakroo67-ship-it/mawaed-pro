@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLang } from '@/admin-i18n';
 
 function Stat({ label, value }) {
     return (
@@ -11,8 +12,9 @@ function Stat({ label, value }) {
 }
 
 export default function Dashboard({ stats, upcoming, popular, repeat_no_shows = [], empty_slots = [] }) {
+    const { t } = useLang();
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Admin dashboard</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.dashboard')}</h2>}>
             <Head title="Admin" />
             <div className="mx-auto max-w-6xl px-4 py-8">
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">

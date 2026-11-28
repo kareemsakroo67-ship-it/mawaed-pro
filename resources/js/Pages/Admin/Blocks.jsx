@@ -1,7 +1,9 @@
 import { Head, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useLang } from '@/admin-i18n';
 
 export default function Blocks({ staff, flash }) {
+    const { t } = useLang();
     const block = useForm({ staff_id: '', date: '', start_time: '', end_time: '' });
     const unblock = useForm({ staff_id: '', date: '', start_time: '', end_time: '' });
 
@@ -34,7 +36,7 @@ export default function Blocks({ staff, flash }) {
     );
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Block time</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.blocks')}</h2>}>
             <Head title="Block time" />
             <div className="mx-auto max-w-xl px-4 py-8">
                 <p className="text-sm text-gray-500">

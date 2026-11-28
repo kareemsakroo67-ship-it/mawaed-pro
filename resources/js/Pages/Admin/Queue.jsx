@@ -1,8 +1,10 @@
 import { Head, useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { useEffect } from 'react';
+import { useLang } from '@/admin-i18n';
 
 export default function Queue({ enabled, serving, waiting, done_count, no_show_count, flash }) {
+    const { t } = useLang();
     const action = useForm({});
 
     useEffect(() => {
@@ -11,7 +13,7 @@ export default function Queue({ enabled, serving, waiting, done_count, no_show_c
     }, []);
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Queue — الدور</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.queue')}</h2>}>
             <Head title="Queue" />
             <div className="mx-auto max-w-3xl px-4 py-8">
                 {flash?.success && <div className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm font-medium text-green-800">{flash.success}</div>}

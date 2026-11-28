@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { useState } from 'react';
+import { useLang } from '@/admin-i18n';
 
 const badge = {
     confirmed: 'bg-green-100 text-green-800',
@@ -25,6 +26,7 @@ function RescheduleForm({ appointment, onDone }) {
 }
 
 export default function Index({ appointments, filters, no_show_counts = {} }) {
+    const { t } = useLang();
     const phoneKey = (p) => { const d = (p || '').replace(/\D+/g, ''); return d.length >= 10 ? d.slice(-10) : d; };
     const apply = (patch) => router.get(route('admin.appointments.index'), { ...filters, ...patch }, { preserveState: true });
     const [moving, setMoving] = useState(null);
@@ -36,7 +38,7 @@ export default function Index({ appointments, filters, no_show_counts = {} }) {
     };
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Appointments</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.appointments')}</h2>}>
             <Head title="Appointments" />
             <div className="mx-auto max-w-6xl px-4 py-8">
                 <div className="mb-4 flex flex-wrap items-center gap-3">

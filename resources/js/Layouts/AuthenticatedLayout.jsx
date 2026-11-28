@@ -2,36 +2,46 @@ import ApplicationLogo from '@/Components/ApplicationLogo';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
+import { LangProvider, useLang } from '@/admin-i18n';
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 export default function AuthenticatedLayout({ header, children }) {
+    return (
+        <LangProvider>
+            <AuthenticatedLayoutInner header={header}>{children}</AuthenticatedLayoutInner>
+        </LangProvider>
+    );
+}
+
+function AuthenticatedLayoutInner({ header, children }) {
     const user = usePage().props.auth.user;
+    const { lang, t, toggle } = useLang();
     const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);
 
     const links = [
         ...(user.role === 'admin'
             ? [
-                  { route: 'admin.dashboard', label: 'Dashboard' },
-                  { route: 'admin.services.index', label: 'Services' },
-                  { route: 'admin.staff.index', label: 'Staff' },
-                  { route: 'admin.appointments.index', label: 'Appointments' },
-                  { route: 'admin.clients.index', label: 'Clients' },
-                  { route: 'admin.calendar.index', label: 'Calendar' },
-                  { route: 'admin.reports.index', label: 'Reports' },
-                  { route: 'admin.coupons.index', label: 'Coupons' },
-                  { route: 'admin.blocks', label: 'Block time' },
-                  { route: 'admin.queue.index', label: 'Queue' },
-                  { route: 'admin.settings.edit', label: 'Settings' },
+                  { route: 'admin.dashboard', label: t('nav.dashboard') },
+                  { route: 'admin.services.index', label: t('nav.services') },
+                  { route: 'admin.staff.index', label: t('nav.staff') },
+                  { route: 'admin.appointments.index', label: t('nav.appointments') },
+                  { route: 'admin.clients.index', label: t('nav.clients') },
+                  { route: 'admin.calendar.index', label: t('nav.calendar') },
+                  { route: 'admin.reports.index', label: t('nav.reports') },
+                  { route: 'admin.coupons.index', label: t('nav.coupons') },
+                  { route: 'admin.blocks', label: t('nav.blocks') },
+                  { route: 'admin.queue.index', label: t('nav.queue') },
+                  { route: 'admin.settings.edit', label: t('nav.settings') },
               ]
             : []),
         ...(user.role === 'staff'
-            ? [{ route: 'staff.schedule', label: 'My schedule' }]
+            ? [{ route: 'staff.schedule', label: t('nav.my-schedule') }]
             : []),
         ...(user.role === 'client'
             ? [
-                  { route: 'appointments.index', label: 'My appointments' },
-                  { route: 'services.index', label: 'Book' },
+                  { route: 'appointments.index', label: t('nav.my-appointments') },
+                  { route: 'services.index', label: t('nav.book') },
               ]
             : []),
     ];
@@ -57,6 +67,9 @@ export default function AuthenticatedLayout({ header, children }) {
                         </div>
 
                         <div className="hidden sm:ms-6 sm:flex sm:items-center">
+                            <button onClick={toggle} className="me-3 rounded-full border border-indigo-200 px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
+                                {lang === 'en' ? 'عربي' : 'EN'}
+                            </button>
                             <span className="me-3 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">{user.role}</span>
                             <div className="relative ms-3">
                                 <Dropdown>

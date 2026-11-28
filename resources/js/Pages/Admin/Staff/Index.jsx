@@ -1,6 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { useState } from 'react';
+import { useLang } from '@/admin-i18n';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -62,8 +63,9 @@ function HoursEditor({ member }) {
 }
 
 export default function Index({ staff }) {
+    const { t } = useLang();
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Staff</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.staff')}</h2>}>
             <Head title="Staff" />
             <div className="mx-auto max-w-4xl space-y-4 px-4 py-8">
                 {staff.map((m) => (

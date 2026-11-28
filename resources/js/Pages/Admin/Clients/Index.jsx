@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Link, router } from '@inertiajs/react';
+import { useLang } from '@/admin-i18n';
 
 const phoneKey = (p) => {
     const d = (p || '').replace(/\D+/g, '');
@@ -7,13 +8,14 @@ const phoneKey = (p) => {
 };
 
 export default function Index({ clients, filters, no_show_counts = {} }) {
+    const { t } = useLang();
     const search = (e) => {
         e.preventDefault();
         router.get(route('admin.clients.index'), { q: new FormData(e.target).get('q') || undefined }, { preserveState: true });
     };
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Clients — العملاء</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">{t('page.clients')}</h2>}>
             <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                 <form onSubmit={search} className="mb-4 flex gap-2">
                     <input name="q" defaultValue={filters.q || ''} placeholder="Search name or phone"
