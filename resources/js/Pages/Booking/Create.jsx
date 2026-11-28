@@ -12,6 +12,7 @@ export default function Create({ auth, service, staff }) {
         guest_name: '',
         guest_phone: '',
     });
+    const [promo, setPromo] = useState(null);
     const [times, setTimes] = useState([]);
     const [loading, setLoading] = useState(false);
 
