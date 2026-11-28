@@ -9,6 +9,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Models\BusinessSetting;
 use App\Services\BookingService;
+use App\Support\NoShowMemory;
 use App\Support\WhatsApp;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -58,6 +59,7 @@ class AppointmentManagementController extends Controller
         return Inertia::render('Admin/Appointments/Index', [
             'appointments' => $appointments,
             'filters' => $filters,
+            'no_show_counts' => NoShowMemory::counts(),
         ]);
     }
 

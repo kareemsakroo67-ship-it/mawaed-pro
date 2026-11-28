@@ -10,7 +10,7 @@ function Stat({ label, value }) {
     );
 }
 
-export default function Dashboard({ stats, upcoming, popular }) {
+export default function Dashboard({ stats, upcoming, popular, repeat_no_shows = [], empty_slots = [] }) {
     return (
         <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-gray-800">Admin dashboard</h2>}>
             <Head title="Admin" />
@@ -58,6 +58,42 @@ export default function Dashboard({ stats, upcoming, popular }) {
                                 </li>
                             ))}
                         </ul>
+                    </div>
+                </div>
+
+                <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm" dir="rtl">
+                        <h3 className="font-semibold text-amber-900">⚠️ متكرري الغياب (no-show memory)</h3>
+                        {repeat_no_shows.length === 0 ? (
+                            <p className="mt-3 text-sm text-amber-800">مفيش حد فوّت ميعاده أكتر من مرة لسه.</p>
+                        ) : (
+                            <ul className="mt-3 space-y-2">
+                                {repeat_no_shows.map((r) => (
+                                    <li key={r.phone} className="flex items-center justify-between text-sm">
+                                        <span className="text-amber-900" dir="ltr">{r.phone}</span>
+                                        <span className="rounded-full bg-amber-200 px-2 py-0.5 font-semibold text-amber-900">غاب {r.count} مرة</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                    <div className="rounded-xl border border-green-200 bg-green-50 p-6 shadow-sm" dir="rtl">
+                        <h3 className="font-semibold text-green-900">فترات فاضية — ابعت عرض واتساب</h3>
+                        {empty_slots.length === 0 ? (
+                            <p className="mt-3 text-sm text-green-800">مفيش أماكن فاضية النهاردة أو بكرة.</p>
+                        ) : (
+                            <ul className="mt-3 space-y-2">
+                                {empty_slots.map((s, i) => (
+                                    <li key={i} className="flex items-center justify-between text-sm">
+                                        <span className="text-green-900">{s.when} · {s.staff}</span>
+                                        <a href={s.share_url} target="_blank" rel="noreferrer"
+                                           className="rounded-lg bg-green-600 px-3 py-1 text-xs font-semibold text-white hover:bg-green-700">
+                                            ابعت في واتساب
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 </div>
             </div>

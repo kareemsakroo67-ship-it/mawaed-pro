@@ -31,6 +31,9 @@ export default function Queue({ enabled, serving, waiting, done_count, no_show_c
                                     <span className="text-4xl font-extrabold text-indigo-700">#{serving.number}</span>
                                     <span className="ml-3 text-gray-800">{serving.guest_name}</span>
                                     <span className="ml-2 text-sm text-gray-500">{serving.guest_phone}{serving.service ? ` · ${serving.service}` : ''} · called {serving.called_at}</span>
+                                    {serving.past_no_shows > 0 && (
+                                        <span className="ml-2 rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800" dir="rtl">⚠️ غاب {serving.past_no_shows}× قبل كده</span>
+                                    )}
                                 </div>
                             ) : (
                                 <div className="mt-1 text-lg text-gray-400">Nobody called yet</div>
@@ -69,7 +72,12 @@ export default function Queue({ enabled, serving, waiting, done_count, no_show_c
                                 <tr key={t.id} className="border-t">
                                     <td className="px-4 py-2 font-bold text-indigo-700">{t.number}</td>
                                     <td className="px-4 py-2">{t.guest_name}</td>
-                                    <td className="px-4 py-2 text-gray-500">{t.guest_phone}</td>
+                                    <td className="px-4 py-2 text-gray-500">
+                                        {t.guest_phone}
+                                        {t.past_no_shows > 0 && (
+                                            <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800" dir="rtl">⚠️ غاب {t.past_no_shows}×</span>
+                                        )}
+                                    </td>
                                     <td className="px-4 py-2 text-gray-500">{t.service || '—'}</td>
                                     <td className="px-4 py-2">
                                         <div className="flex gap-3">

@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\AppointmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\BusinessSetting;
 use App\Models\Service;
+use App\Models\Slot;
 use App\Models\User;
+use App\Support\NoShowMemory;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,6 +42,37 @@ class DashboardController extends Controller
                 ->orderByDesc('appointments_count')
                 ->limit(5)
                 ->get(['id', 'name', 'price_egp']),
+            'repeat_no_shows' => NoShowMemory::repeatOffenders(),
+            'empty_slots' => $this->emptySlots(),
         ]);
+    }
+
+    /**
+     * Off-peak filler: open slots today and tomorrow with a ready-made
+     * WhatsApp broadcast message so the admin can fill them for free.
+     */
+    private function emptySlots(): array
+    {
+        $business = BusinessSetting::current();
+        $bookingUrl = rtrim(config('app.url'), '/').'/services';
+
+        return Slot::with(['staff:id,name'])->open()
+            ->whereBetween('starts_at', [now(), now()->addDay()->endOfDay()])
+            ->orderBy('starts_at')
+            ->limit(6)
+            ->get()
+            ->map(function (Slot $slot) use ($business, $bookingUrl) {
+                $day = $slot->starts_at->isToday() ? 'النهاردة' : 'بكرة';
+                $when = $day.' الساعة '.$slot->starts_at->format('g:i').($slot->starts_at->format('A') === 'AM' ? ' ص' : ' م');
+                $message = 'أهلاً! عندنا مكان فاضي في '.$business->name.' '.$when
+                    .' مع '.$slot->staff->name.'. احجز في أقل من دقيقة من هنا: '.$bookingUrl;
+
+                return [
+                    'staff' => $slot->staff->name,
+                    'when' => $when,
+                    'share_url' => 'https://wa.me/?text='.rawurlencode($message),
+                ];
+            })
+            ->all();
     }
 }

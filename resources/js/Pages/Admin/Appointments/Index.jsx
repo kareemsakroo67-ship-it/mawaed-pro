@@ -24,7 +24,8 @@ function RescheduleForm({ appointment, onDone }) {
     );
 }
 
-export default function Index({ appointments, filters }) {
+export default function Index({ appointments, filters, no_show_counts = {} }) {
+    const phoneKey = (p) => { const d = (p || '').replace(/\D+/g, ''); return d.length >= 10 ? d.slice(-10) : d; };
     const apply = (patch) => router.get(route('admin.appointments.index'), { ...filters, ...patch }, { preserveState: true });
     const [moving, setMoving] = useState(null);
 
@@ -73,7 +74,14 @@ export default function Index({ appointments, filters }) {
                                     <td className="px-4 py-3" dir="ltr">{a.starts_at.slice(0, 16).replace('T', ' ')}</td>
                                     <td className="px-4 py-3">
                                         {a.client ? a.client.name : a.guest_name}
-                                        <div className="text-xs text-gray-400" dir="ltr">{a.client ? a.client.phone : a.guest_phone}</div>
+                                        <div className="text-xs text-gray-400" dir="ltr">
+                                            {a.client ? a.client.phone : a.guest_phone}
+                                            {(no_show_counts[phoneKey(a.client ? a.client.phone : a.guest_phone)] || 0) > 0 && (
+                                                <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800" dir="rtl">
+                                                    ⚠️ غاب {no_show_counts[phoneKey(a.client ? a.client.phone : a.guest_phone)]}×
+                                                </span>
+                                            )}
+                                        </div>
                                     </td>
                                     <td className="px-4 py-3">{a.staff.name}</td>
                                     <td className="px-4 py-3">{a.service.name}</td>

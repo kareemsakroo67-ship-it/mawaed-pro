@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessSetting;
 use App\Models\QueueTicket;
+use App\Support\NoShowMemory;
 use App\Support\WhatsApp;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -16,14 +17,17 @@ class QueueController extends Controller
     {
         $business = BusinessSetting::current();
 
+        $noShowCounts = NoShowMemory::counts();
+
         $waiting = QueueTicket::today()->where('status', 'waiting')->orderBy('number')->get()
-            ->map(function (QueueTicket $t) use ($business) {
+            ->map(function (QueueTicket $t) use ($business, $noShowCounts) {
                 return [
                     'id' => $t->id,
                     'number' => $t->number,
                     'guest_name' => $t->guest_name,
                     'guest_phone' => $t->guest_phone,
                     'service' => $t->service?->name,
+                    'past_no_shows' => $noShowCounts->get(NoShowMemory::key($t->guest_phone), 0),
                     'nudge_url' => WhatsApp::link($t->guest_phone,
                         'أهلاً '.$t->guest_name.'، دورك في '.$business->name.' قرب. رقمك '.$t->number.'. لو مش هتقدر تيجي رد علينا.'),
                 ];
@@ -40,6 +44,7 @@ class QueueController extends Controller
                 'guest_phone' => $serving->guest_phone,
                 'service' => $serving->service?->name,
                 'called_at' => $serving->called_at?->format('H:i'),
+                'past_no_shows' => $noShowCounts->get(NoShowMemory::key($serving->guest_phone), 0),
             ] : null,
             'waiting' => $waiting,
             'done_count' => QueueTicket::today()->where('status', 'done')->count(),
