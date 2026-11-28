@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Booking;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\BusinessSetting;
 use App\Services\BookingService;
+use App\Support\WhatsApp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,8 +35,16 @@ class ManageBookingController extends Controller
             return back()->withErrors(['reference' => 'مفيش حجز بالرقم والكود دول.']);
         }
 
+        $business = BusinessSetting::current();
+        $confirmUrl = WhatsApp::link($business->whatsapp ?? $business->phone,
+            'السلام عليكم، أنا '.$appointment->clientName().'. حجزت '.$appointment->service->name
+            .' يوم '.$appointment->starts_at->format('Y-m-d')
+            .' الساعة '.$appointment->starts_at->format('H:i')
+            .' - كود الحجز '.$appointment->reference);
+
         return Inertia::render('Booking/Manage', [
             'appointment' => $appointment->load('staff:id,name', 'service:id,name,price_egp,duration_minutes'),
+            'confirmUrl' => $confirmUrl,
         ]);
     }
 

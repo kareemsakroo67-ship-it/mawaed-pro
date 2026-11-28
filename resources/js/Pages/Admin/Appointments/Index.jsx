@@ -86,6 +86,9 @@ export default function Index({ appointments, filters }) {
                                                 <button onClick={() => setMoving(moving === a.id ? null : a.id)} className="text-left text-xs font-medium text-indigo-600 hover:underline">
                                                     {moving === a.id ? 'Close' : 'Reschedule'}
                                                 </button>
+                                                {a.remind_url && (
+                                                    <a href={a.remind_url} target="_blank" rel="noopener" className="text-xs font-medium text-green-700 hover:underline">Remind (WhatsApp)</a>
+                                                )}
                                                 <button onClick={() => cancel(a)} className="text-left text-xs font-medium text-red-600 hover:underline">Cancel</button>
                                                 {moving === a.id && <RescheduleForm appointment={a} onDone={() => setMoving(null)} />}
                                             </div>

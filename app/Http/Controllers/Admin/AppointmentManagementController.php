@@ -7,7 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\User;
+use App\Models\BusinessSetting;
 use App\Services\BookingService;
+use App\Support\WhatsApp;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +40,20 @@ class AppointmentManagementController extends Controller
             ->latest('starts_at')
             ->paginate(15)
             ->withQueryString();
+
+        $business = BusinessSetting::current();
+        $appointments->getCollection()->transform(function ($a) use ($business) {
+            $phone = $a->clientPhone();
+            $a->remind_url = ($a->status->value === 'confirmed' && $phone)
+                ? WhatsApp::link($phone,
+                    'أهلاً '.$a->clientName().'، فكرّنا بموعدك في '.$business->name.': '
+                    .$a->service->name.' يوم '.$a->starts_at->format('Y-m-d')
+                    .' الساعة '.$a->starts_at->format('H:i')
+                    .'. لو محتاج تلغي أو تعدل رد علينا. كود الحجز: '.$a->reference)
+                : null;
+
+            return $a;
+        });
 
         return Inertia::render('Admin/Appointments/Index', [
             'appointments' => $appointments,
@@ -108,6 +124,14 @@ class AppointmentManagementController extends Controller
         $this->booking->cancel($appointment, 'Cancelled by admin', force: true);
 
         return back()->with('success', 'Appointment cancelled and the time freed.');
+    }
+
+    /** Block-time page: close a range or a whole day for a staff member. */
+    public function blocks(): Response
+    {
+        return Inertia::render('Admin/Blocks', [
+            'staff' => User::staff()->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     /** Block a range of open slots for a staff member. */

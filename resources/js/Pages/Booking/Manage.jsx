@@ -14,7 +14,7 @@ const statusAr = {
     no_show: 'لم يحضر',
 };
 
-export default function Manage({ appointment, flash }) {
+export default function Manage({ appointment, flash, confirmUrl }) {
     const find = useForm({ phone: '', reference: '' });
     const cancel = useForm({ phone: find.data.phone, reference: find.data.reference });
 
@@ -80,6 +80,16 @@ export default function Manage({ appointment, flash }) {
                             {appointment.starts_at.slice(0, 10)} · {appointment.starts_at.slice(11, 16)}
                         </div>
                         <div className="mt-1 text-sm text-gray-500">كود: <span dir="ltr">{appointment.reference}</span></div>
+                        {confirmUrl && appointment.status === 'confirmed' && (
+                            <a
+                                href={confirmUrl}
+                                target="_blank"
+                                rel="noopener"
+                                className="mt-4 block rounded-lg bg-green-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-green-700"
+                            >
+                                ابعت تأكيد الحجز على واتساب
+                            </a>
+                        )}
                         {appointment.status === 'confirmed' && (
                             <button
                                 onClick={() => {

@@ -55,6 +55,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/appointments', [AppointmentManagementController::class, 'store'])->name('appointments.store');
         Route::post('/appointments/{appointment}/reschedule', [AppointmentManagementController::class, 'reschedule'])->name('appointments.reschedule');
         Route::post('/appointments/{appointment}/cancel', [AppointmentManagementController::class, 'cancel'])->name('appointments.cancel');
+        Route::get('/blocks', [AppointmentManagementController::class, 'blocks'])->name('blocks');
         Route::post('/slots/block', [AppointmentManagementController::class, 'block'])->name('slots.block');
         Route::post('/slots/unblock', [AppointmentManagementController::class, 'unblock'])->name('slots.unblock');
         Route::get('/settings', [BusinessSettingController::class, 'edit'])->name('settings.edit');
