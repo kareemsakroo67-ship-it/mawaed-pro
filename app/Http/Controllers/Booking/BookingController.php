@@ -6,6 +6,7 @@ use App\Exceptions\SlotUnavailableException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Models\Service;
+use App\Models\Coupon;
 use App\Models\User;
 use App\Services\BookingService;
 use Carbon\Carbon;
@@ -44,6 +45,25 @@ class BookingController extends Controller
         ]);
     }
 
+    public function checkCode(Request $request): JsonResponse
+    {
+        $code = strtoupper(trim((string) $request->query('code')));
+
+        if ($code === '') {
+            return response()->json(['valid' => false]);
+        }
+
+        if ($coupon = Coupon::findUsable($code)) {
+            return response()->json(['valid' => true, 'type' => 'coupon', 'percent' => $coupon->percent]);
+        }
+
+        if (User::where('role', 'client')->where('referral_code', $code)->exists()) {
+            return response()->json(['valid' => true, 'type' => 'referral']);
+        }
+
+        return response()->json(['valid' => false]);
+    }
+
     public function store(StoreAppointmentRequest $request): RedirectResponse
     {
         $data = $request->validated();
@@ -63,8 +83,24 @@ class BookingController extends Controller
             return back()->withErrors(['time' => 'المعاد ده اتحجز للتو. اختار معاد تاني.']);
         }
 
+        $extra = [];
         if (! empty($data['notes'])) {
-            $appointment->update(['notes' => $data['notes']]);
+            $extra['notes'] = $data['notes'];
+        }
+
+        if (! empty($data['promo_code'])) {
+            $code = strtoupper(trim($data['promo_code']));
+            if ($coupon = Coupon::findUsable($code)) {
+                $coupon->increment('used_count');
+                $extra['coupon_code'] = $coupon->code;
+                $extra['discount_egp'] = (int) round($service->price_egp * $coupon->percent / 100);
+            } elseif (User::where('role', 'client')->where('referral_code', $code)->exists()) {
+                $extra['referral_code'] = $code;
+            }
+        }
+
+        if ($extra) {
+            $appointment->update($extra);
         }
 
         if (! $request->user()) {

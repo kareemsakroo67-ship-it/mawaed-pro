@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AppointmentManagementController;
 use App\Http\Controllers\Admin\BusinessSettingController;
 use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClientController;
+use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\ReportsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\QueueController as AdminQueueController;
@@ -42,6 +43,7 @@ Route::get('/services/{service:slug}', [ServiceCatalogController::class, 'show']
 Route::get('/book/{service:slug}', [BookingController::class, 'create'])->name('booking.create');
 Route::get('/book/{service:slug}/availability', [BookingController::class, 'availability'])->name('booking.availability');
 Route::post('/appointments', [BookingController::class, 'store'])->name('appointments.store');
+Route::get('/check-code', [BookingController::class, 'checkCode'])->name('booking.check-code');
 Route::get('/manage-booking', [ManageBookingController::class, 'create'])->name('booking.manage');
 Route::post('/manage-booking', [ManageBookingController::class, 'find'])->name('booking.manage.find');
 Route::post('/manage-booking/cancel', [ManageBookingController::class, 'cancel'])->name('booking.manage.cancel');
@@ -84,6 +86,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/queue/{ticket}/remove', [AdminQueueController::class, 'remove'])->name('queue.remove');
         Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
         Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
+        Route::get('/coupons', [CouponController::class, 'index'])->name('coupons.index');
+        Route::post('/coupons', [CouponController::class, 'store'])->name('coupons.store');
+        Route::post('/coupons/{id}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
         Route::post('/reports/commission/{id}', [ReportsController::class, 'updateCommission'])->name('reports.commission');
         Route::get('/appointments/export', [AppointmentManagementController::class, 'export'])->name('appointments.export');
         Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');

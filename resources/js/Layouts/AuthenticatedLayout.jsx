@@ -19,6 +19,7 @@ export default function AuthenticatedLayout({ header, children }) {
                   { route: 'admin.clients.index', label: 'Clients' },
                   { route: 'admin.calendar.index', label: 'Calendar' },
                   { route: 'admin.reports.index', label: 'Reports' },
+                  { route: 'admin.coupons.index', label: 'Coupons' },
                   { route: 'admin.blocks', label: 'Block time' },
                   { route: 'admin.queue.index', label: 'Queue' },
                   { route: 'admin.settings.edit', label: 'Settings' },

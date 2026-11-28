@@ -8,6 +8,7 @@ export default function Create({ auth, service, staff }) {
         date: '',
         time: '',
         notes: '',
+        promo_code: '',
         guest_name: '',
         guest_phone: '',
     });
@@ -122,6 +123,38 @@ export default function Create({ auth, service, staff }) {
                             })}
                         </div>
                         {errors.time && <p className="mt-1 text-sm text-red-600">{errors.time}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">كود خصم أو إحالة (اختياري)</label>
+                        <div className="mt-1 flex gap-2">
+                            <input
+                                value={data.promo_code}
+                                onChange={(e) => { setData('promo_code', e.target.value.toUpperCase()); setPromo(null); }}
+                                className="w-full rounded-lg border-gray-300 uppercase"
+                                placeholder="WELCOME20"
+                            />
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    if (!data.promo_code) return;
+                                    const r = await fetch(route('booking.check-code') + '?code=' + encodeURIComponent(data.promo_code));
+                                    setPromo(await r.json());
+                                }}
+                                className="rounded-lg border border-indigo-300 px-3 text-sm text-indigo-700 hover:bg-indigo-50"
+                            >
+                                تحقق
+                            </button>
+                        </div>
+                        {promo && promo.valid && promo.type === 'coupon' && (
+                            <p className="mt-1 text-sm text-green-600">كوبون صحيح: خصم {promo.percent}% (هتوفر {Math.round(service.price_egp * promo.percent / 100)} جنيه)</p>
+                        )}
+                        {promo && promo.valid && promo.type === 'referral' && (
+                            <p className="mt-1 text-sm text-green-600">كود إحالة صحيح، شكراً لترشيح صاحبك لينا.</p>
+                        )}
+                        {promo && !promo.valid && (
+                            <p className="mt-1 text-sm text-red-600">الكود ده مش صحيح أو انتهى.</p>
+                        )}
                     </div>
 
                     <div>
