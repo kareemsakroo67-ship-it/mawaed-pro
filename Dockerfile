@@ -23,6 +23,6 @@ WORKDIR /app
 COPY . .
 COPY --from=vendor /app/vendor vendor
 COPY --from=assets /app/public/build public/build
-RUN cp .env.example .env && chmod +x start.sh
+RUN chmod +x start.sh
 EXPOSE 8000
 CMD ["./start.sh"]
