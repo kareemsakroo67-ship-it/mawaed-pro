@@ -16,6 +16,7 @@ export default function AuthenticatedLayout({ header, children }) {
                   { route: 'admin.services.index', label: 'Services' },
                   { route: 'admin.staff.index', label: 'Staff' },
                   { route: 'admin.appointments.index', label: 'Appointments' },
+                  { route: 'admin.clients.index', label: 'Clients' },
                   { route: 'admin.blocks', label: 'Block time' },
                   { route: 'admin.queue.index', label: 'Queue' },
                   { route: 'admin.settings.edit', label: 'Settings' },

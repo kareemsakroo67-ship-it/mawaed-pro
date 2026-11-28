@@ -75,6 +75,11 @@ class User extends Authenticatable
         return $this->hasMany(Review::class, 'client_id');
     }
 
+    public function notes(): HasMany
+    {
+        return $this->hasMany(ClientNote::class, 'client_id');
+    }
+
     public function scopeStaff($query)
     {
         return $query->where('role', Role::Staff->value);

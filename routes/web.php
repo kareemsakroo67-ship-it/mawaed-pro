@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AppointmentManagementController;
 use App\Http\Controllers\Admin\BusinessSettingController;
+use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\QueueController as AdminQueueController;
 use App\Http\Controllers\Admin\ServiceManagementController;
@@ -20,6 +21,15 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'services' => Service::where('active', true)->orderBy('price_egp')->limit(6)->get(),
+        'reviews' => \App\Models\Review::with(['client:id,name', 'appointment.service:id,name'])
+            ->where('rating', '>=', 4)->whereNotNull('comment')
+            ->latest()->limit(6)->get()
+            ->map(fn ($r) => [
+                'name' => \Illuminate\Support\Str::before($r->client->name, ' '),
+                'service' => $r->appointment->service->name,
+                'rating' => $r->rating,
+                'comment' => $r->comment,
+            ]),
     ]);
 })->name('home');
 
@@ -70,6 +80,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/queue/{ticket}/done', [AdminQueueController::class, 'done'])->name('queue.done');
         Route::post('/queue/{ticket}/no-show', [AdminQueueController::class, 'noShow'])->name('queue.no-show');
         Route::post('/queue/{ticket}/remove', [AdminQueueController::class, 'remove'])->name('queue.remove');
+        Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
+        Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
+        Route::post('/clients/{client}/notes', [ClientController::class, 'storeNote'])->name('clients.notes.store');
         Route::get('/settings', [BusinessSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [BusinessSettingController::class, 'update'])->name('settings.update');
     });

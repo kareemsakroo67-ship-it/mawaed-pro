@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 
-export default function Welcome({ auth, services }) {
+export default function Welcome({ auth, services, reviews = [] }) {
     const business = usePage().props.business;
 
     return (
@@ -63,6 +63,23 @@ export default function Welcome({ auth, services }) {
                     ))}
                 </div>
             </section>
+
+            {reviews.length > 0 && (
+                <section className="border-t border-gray-100 bg-white py-16">
+                    <div className="mx-auto max-w-5xl px-6">
+                        <h2 className="text-center text-2xl font-bold text-gray-900">آراء عملائنا</h2>
+                        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {reviews.map((r, i) => (
+                                <figure key={i} className="rounded-xl border border-gray-200 bg-gray-50 p-5">
+                                    <div className="text-amber-500" dir="ltr">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</div>
+                                    <blockquote className="mt-2 text-sm text-gray-700" dir="auto">{r.comment}</blockquote>
+                                    <figcaption className="mt-3 text-xs text-gray-500">{r.name} · {r.service}</figcaption>
+                                </figure>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
 
             {(business.address || business.phone) && (
                 <footer className="border-t border-gray-200 bg-white">
