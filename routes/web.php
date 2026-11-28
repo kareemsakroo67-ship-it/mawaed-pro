@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AppointmentManagementController;
 use App\Http\Controllers\Admin\BusinessSettingController;
+use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\QueueController as AdminQueueController;
@@ -80,6 +81,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/queue/{ticket}/done', [AdminQueueController::class, 'done'])->name('queue.done');
         Route::post('/queue/{ticket}/no-show', [AdminQueueController::class, 'noShow'])->name('queue.no-show');
         Route::post('/queue/{ticket}/remove', [AdminQueueController::class, 'remove'])->name('queue.remove');
+        Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+        Route::get('/appointments/export', [AppointmentManagementController::class, 'export'])->name('appointments.export');
         Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
         Route::get('/clients/{id}', [ClientController::class, 'show'])->name('clients.show');
         Route::post('/clients/{id}/notes', [ClientController::class, 'storeNote'])->name('clients.notes.store');

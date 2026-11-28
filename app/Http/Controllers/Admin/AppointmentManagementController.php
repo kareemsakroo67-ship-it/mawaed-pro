@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Inertia\Response;
 
 class AppointmentManagementController extends Controller
@@ -61,6 +62,49 @@ class AppointmentManagementController extends Controller
             'filters' => $filters,
             'no_show_counts' => NoShowMemory::counts(),
         ]);
+    }
+
+    /** CSV export of the appointments list, honoring the same filters. Opens in Excel (UTF-8 BOM for Arabic). */
+    public function export(Request $request): StreamedResponse
+    {
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:confirmed,cancelled,completed,no_show'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'q' => ['nullable', 'string', 'max:60'],
+        ]);
+
+        $rows = Appointment::with(['client:id,name,phone', 'staff:id,name', 'service:id,name,price_egp'])
+            ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
+            ->when($filters['date'] ?? null, fn ($q, $d) => $q->whereDate('starts_at', $d))
+            ->when($filters['q'] ?? null, function ($q, $term) {
+                $q->where('reference', 'like', "%{$term}%")
+                    ->orWhere('guest_name', 'like', "%{$term}%")
+                    ->orWhere('guest_phone', 'like', "%{$term}%")
+                    ->orWhereHas('client', fn ($c) => $c->where('name', 'like', "%{$term}%"));
+            })
+            ->latest('starts_at')
+            ->limit(5000)
+            ->get();
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Arabic correctly
+            fputcsv($out, ['reference', 'date', 'time', 'client', 'phone', 'staff', 'service', 'price_egp', 'status']);
+            foreach ($rows as $a) {
+                fputcsv($out, [
+                    $a->reference,
+                    $a->starts_at->toDateString(),
+                    $a->starts_at->format('H:i'),
+                    $a->clientName(),
+                    $a->clientPhone(),
+                    $a->staff->name,
+                    $a->service->name,
+                    $a->service->price_egp,
+                    $a->status->value,
+                ]);
+            }
+            fclose($out);
+        }, 'mawaed-appointments-'.now()->toDateString().'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /** Form data for the admin "add a booking" page (phone and walk-in bookings). */

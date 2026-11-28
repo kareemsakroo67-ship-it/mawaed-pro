@@ -51,7 +51,13 @@ export default function Index({ appointments, filters, no_show_counts = {} }) {
                         <option value="">All statuses</option>
                         {['confirmed', 'cancelled', 'completed', 'no_show'].map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
                     </select>
-                    <Link
+                    <a
+                            href={route('admin.appointments.export', { ...filters })}
+                            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                        >
+                            Export CSV
+                        </a>
+                        <Link
                         href={route('admin.appointments.create')}
                         className="ms-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
                     >
