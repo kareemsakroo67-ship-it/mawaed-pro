@@ -2,19 +2,11 @@ import ApplicationLogo from '@/Components/ApplicationLogo';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
-import { LangProvider, useLang } from '@/admin-i18n';
+import { useLang } from '@/admin-i18n';
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 export default function AuthenticatedLayout({ header, children }) {
-    return (
-        <LangProvider>
-            <AuthenticatedLayoutInner header={header}>{children}</AuthenticatedLayoutInner>
-        </LangProvider>
-    );
-}
-
-function AuthenticatedLayoutInner({ header, children }) {
     const user = usePage().props.auth.user;
     const { lang, t, toggle } = useLang();
     const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);

@@ -1,6 +1,7 @@
 import '../css/app.css';
 import './bootstrap';
 
+import { LangProvider } from '@/admin-i18n';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
@@ -17,7 +18,7 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
 
-        root.render(<App {...props} />);
+        root.render(<LangProvider><App {...props} /></LangProvider>);
     },
     progress: {
         color: '#4B5563',
