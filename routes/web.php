@@ -81,8 +81,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/queue/{ticket}/no-show', [AdminQueueController::class, 'noShow'])->name('queue.no-show');
         Route::post('/queue/{ticket}/remove', [AdminQueueController::class, 'remove'])->name('queue.remove');
         Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
-        Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
-        Route::post('/clients/{client}/notes', [ClientController::class, 'storeNote'])->name('clients.notes.store');
+        Route::get('/clients/{id}', [ClientController::class, 'show'])->name('clients.show');
+        Route::post('/clients/{id}/notes', [ClientController::class, 'storeNote'])->name('clients.notes.store');
         Route::get('/settings', [BusinessSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [BusinessSettingController::class, 'update'])->name('settings.update');
     });

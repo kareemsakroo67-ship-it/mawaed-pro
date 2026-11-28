@@ -37,9 +37,9 @@ class ClientController extends Controller
         ]);
     }
 
-    public function show(User $client): Response
+    public function show(int $id): Response
     {
-        abort_unless($client->role === 'client', 404);
+        $client = User::where('role', 'client')->findOrFail($id);
 
         $client->load(['notes.author:id,name']);
 
@@ -59,9 +59,9 @@ class ClientController extends Controller
         ]);
     }
 
-    public function storeNote(Request $request, User $client): RedirectResponse
+    public function storeNote(Request $request, int $id): RedirectResponse
     {
-        abort_unless($client->role === 'client', 404);
+        $client = User::where('role', 'client')->findOrFail($id);
 
         $data = $request->validate(['body' => ['required', 'string', 'max:1000']]);
 
