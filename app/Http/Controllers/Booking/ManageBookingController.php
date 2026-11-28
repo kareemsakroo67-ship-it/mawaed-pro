@@ -30,7 +30,7 @@ class ManageBookingController extends Controller
         $appointment = $this->lookup($data['phone'], $data['reference']);
 
         if (! $appointment) {
-            return back()->withErrors(['reference' => 'No booking found with this phone number and reference.']);
+            return back()->withErrors(['reference' => 'مفيش حجز بالرقم والكود دول.']);
         }
 
         return Inertia::render('Booking/Manage', [
@@ -50,7 +50,7 @@ class ManageBookingController extends Controller
 
         $this->booking->cancel($appointment, 'Cancelled by guest');
 
-        return redirect()->route('booking.manage')->with('success', 'Your booking was cancelled.');
+        return redirect()->route('booking.manage')->with('success', 'اتلغى الحجز.');
     }
 
     private function lookup(string $phone, string $reference): ?Appointment

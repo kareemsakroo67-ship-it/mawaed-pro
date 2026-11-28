@@ -60,7 +60,7 @@ class BookingController extends Controller
         try {
             $appointment = $this->booking->book($request->user(), $staff, $service, $startsAt, $guest);
         } catch (SlotUnavailableException) {
-            return back()->withErrors(['time' => 'This time was just taken. Please pick another.']);
+            return back()->withErrors(['time' => 'المعاد ده اتحجز للتو. اختار معاد تاني.']);
         }
 
         if (! empty($data['notes'])) {
@@ -69,10 +69,10 @@ class BookingController extends Controller
 
         if (! $request->user()) {
             return redirect()->route('booking.manage')
-                ->with('success', 'Booked. Your reference is '.$appointment->reference.' - keep it with your phone number to manage the booking.');
+                ->with('success', 'تم الحجز. كود الحجز: '.$appointment->reference.' - احتفظ بيه مع رقم موبايلك عشان تقدر تعدل أو تلغي.');
         }
 
         return redirect()->route('appointments.index')
-            ->with('success', 'Booked. Your reference is '.$appointment->reference);
+            ->with('success', 'تم الحجز. كود الحجز: '.$appointment->reference);
     }
 }

@@ -23,7 +23,7 @@ return new class extends Migration
 
         DB::table('business_settings')->insert([
             'name' => 'Mawaed Pro',
-            'tagline' => 'Book your visit in under a minute',
+            'tagline' => 'احجز موعدك في أقل من دقيقة.',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
